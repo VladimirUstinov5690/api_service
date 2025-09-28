@@ -11,7 +11,6 @@ class CoinOut(BaseModel):
     trading_volume: float
     market_cap: float
     date_added: datetime
-    
+
     class Config:
         from_attributes = True
-
