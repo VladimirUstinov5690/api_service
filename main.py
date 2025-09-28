@@ -51,12 +51,10 @@ def coins_sort_by_volume(
 @app.get("/api/coins/sort/marketcap", response_model=list[schemas.CoinOut],
          tags=["coins"])
 def coins_sort_by_marketcap(
-    order: Literal["asc", "desc"] = Query("desc",
-                                          description="Сортировка по капитализации"),
     limit: int = Query(100, ge=1, le=100, description="Макс. кол-во записей"),
     db: Session = Depends(get_db),
 ):
-    return crud.filter_by_market_cap(db, order=order, limit=limit)
+    return crud.filter_by_market_cap(db, limit=limit)
 
 
 if __name__ == "__main__":

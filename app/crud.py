@@ -37,11 +37,10 @@ def get_last(db: Session, limit: Optional[int] = 100) -> List[CryptoCoin]:
 def filter_by_volume(db: Session,
                      limit: Optional[int] = 100) -> List[CryptoCoin]:
     """Фильтр по объёму торгов (trading_volume). Возвращает не более limit
-    записей, отсортированных по убыванию объёма если order=desc, по возрастанию
-     если order != desc"""
+    записей, отсортированных по убыванию"""
     limit = cap_limit(limit, default=100)
     
-    # подзапросдля получения последних 100 записей
+    # подзапрос для получения последних 100 записей
     coins_last_100 = (
         select(CryptoCoin)
         .order_by(desc(CryptoCoin.date_added))
@@ -63,11 +62,22 @@ def filter_by_volume(db: Session,
 def filter_by_market_cap(db: Session, order: str = "desc",
                          limit: Optional[int] = 100) -> List[CryptoCoin]:
     """Фильтр по капитализацмм (market_cap). Возвращает не более limit
-    записей, отсортированных по убыванию объёма если order=desc, по возрастанию
-     если order != desc"""
+    записей, отсортированных по убыванию"""
     limit = cap_limit(limit, default=100)
-    coins = select(CryptoCoin).order_by(
-        desc(CryptoCoin.market_cap) if order.lower() == "desc" else asc(
-            CryptoCoin.market_cap)).limit(limit)
+    # подзапрос для получения последних 100 записей
+    coins_last_100 = (
+        select(CryptoCoin)
+        .order_by(desc(CryptoCoin.date_added))
+        .limit(100)
+        .subquery()
+    )
+    
+    # алиас, чтобы обращаться к подзапросу
+    coins_alias = aliased(CryptoCoin, coins_last_100)
+    
+    # Cортировка по market_cap
+    coins = (
+        select(coins_alias).order_by(desc(coins_alias.market_cap))).limit(
+        limit)
     
     return list(db.execute(coins).scalars().all())
