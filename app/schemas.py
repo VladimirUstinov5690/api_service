@@ -13,11 +13,5 @@ class CoinOut(BaseModel):
     date_added: datetime
     
     class Config:
-        from_attributes = True  # pydantic v2 (в v1: orm_mode = True)
+        from_attributes = True
 
-
-class CoinsPage(BaseModel):
-    items: List[CoinOut]
-    total: int
-    limit: int
-    offset: int
